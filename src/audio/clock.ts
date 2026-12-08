@@ -24,7 +24,8 @@ export class PlaybackClock {
   private handlePlaying = () => { this.playing = true; this.syncFromAudio(); this.emit(); };
   private handlePause = () => { this.playing = false; this.syncFromAudio(); this.emit(); };
   private handleSeeked = () => {
-    if (this.pendingSeekTime !== null) this.pendingSeekTime = null;
+    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) >= 0.08) return;
+    this.pendingSeekTime = null;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
   };
