@@ -18,3 +18,17 @@ body.folia-transparent-export .song-intro {
   opacity: 0 !important;
   visibility: hidden !important;
 }
+
+
+/* User typography overrides are lyric-only and shared by preview and DOM export. */
+#folia-root [data-lyric-bounds],
+#folia-root [data-lyric-bounds] span {
+  -webkit-text-stroke-color: var(--studio-lyrics-stroke-color, transparent) !important;
+  -webkit-text-stroke-width: var(--studio-lyrics-stroke-width, 0px) !important;
+  text-shadow:
+    0 0 var(--studio-lyrics-glow, 0px) var(--studio-lyrics-color, currentColor),
+    0 2px var(--studio-lyrics-shadow, 0px) rgba(0,0,0,.72) !important;
+}
+#folia-root [data-lyric-bounds] span {
+  -webkit-text-fill-color: var(--studio-lyrics-color, currentColor);
+}
