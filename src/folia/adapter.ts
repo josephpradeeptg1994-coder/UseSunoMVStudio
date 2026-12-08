@@ -102,5 +102,5 @@ export function foliaLines(project: Project): Line[] {
 }
 export function foliaTheme(p: Project): Theme {
   const schemes = { midnight: { backgroundColor: '#0d1424', primaryColor: '#e6e9ef', accentColor: '#e9c56b', secondaryColor: '#67b9de' }, paper: { backgroundColor: '#ece7db', primaryColor: '#292e34', accentColor: '#b75b3f', secondaryColor: '#6b8477' }, moss: { backgroundColor: '#102d2c', primaryColor: '#e5ecd6', accentColor: '#d4e595', secondaryColor: '#70b8b1' } };
-  return { name: `Verse ${p.palette}`, ...schemes[p.palette], fontStyle: p.font === 'serif' || p.font === 'noto-serif-sc' || p.font === 'playfair-display' ? 'serif' : 'sans', fontFamily: fontFamily(p), fontFamilyStack: fontStack(p), animationIntensity: p.intensity < 0.7 ? 'calm' : p.intensity > 1.3 ? 'chaotic' : 'normal' };
+  return { name: `Verse ${p.palette}`, ...schemes[p.palette], fontStyle: p.font === 'serif' || p.font === 'noto-serif-sc' || p.font === 'playfair-display' ? 'serif' : 'sans', fontFamily: fontFamily(p), fontFamilyStack: fontStack(p), lyricsColor: p.typographyColor, lyricsStrokeColor: p.typographyStrokeColor, lyricsStrokeWidth: p.typographyStrokeWidth ?? 0, lyricsGlow: p.typographyGlow ?? 0, lyricsShadow: p.typographyShadow ?? 0, animationIntensity: p.intensity < 0.7 ? 'calm' : p.intensity > 1.3 ? 'chaotic' : 'normal' };
 }
