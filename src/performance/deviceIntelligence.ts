@@ -29,7 +29,7 @@ function testGraphics(scope: Window): GraphicsCapability {
 /** Runtime capability snapshot; avoids device-model and user-agent tier lists. */
 export function detectDeviceCapabilities(scope: Window = window): DeviceCapabilities {
   const nav = scope.navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  const optionalWindow = scope as Window & { VideoEncoder?: unknown; VideoDecoder?: unknown; OffscreenCanvas?: unknown };
+  const optionalWindow = scope as Window & { VideoEncoder?: unknown; VideoDecoder?: unknown; OffscreenCanvas?: unknown; Worker?: unknown; MediaRecorder?: unknown };
   const ua = nav.userAgent ?? '';
   return {
     deviceMemoryGiB: Number.isFinite(nav.deviceMemory) ? nav.deviceMemory : undefined,
@@ -40,9 +40,9 @@ export function detectDeviceCapabilities(scope: Window = window): DeviceCapabili
     pixelRatio: Math.max(1, scope.devicePixelRatio || 1),
     graphics: testGraphics(scope),
     offscreenCanvas: typeof optionalWindow.OffscreenCanvas === 'function',
-    worker: typeof scope.Worker === 'function',
+    worker: typeof optionalWindow.Worker === 'function',
     webCodecs: typeof optionalWindow.VideoEncoder === 'function' && typeof optionalWindow.VideoDecoder === 'function',
-    mediaRecorder: typeof scope.MediaRecorder === 'function',
+    mediaRecorder: typeof optionalWindow.MediaRecorder === 'function',
     indexedDb: typeof scope.indexedDB !== 'undefined',
     reducedMotion: scope.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     saveData: nav.connection?.saveData ?? false,
