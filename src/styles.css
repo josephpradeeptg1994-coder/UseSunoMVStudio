@@ -352,3 +352,23 @@ html[data-ui-theme="light"] .custom-bg-btn-danger:hover{border-color:#c96363;bac
 }
 .promotion-animation .folia-stage-host { background: transparent; }
 .promotion-animation iframe { pointer-events: none; }
+
+
+/* Mobile editor: keep the live preview pinned while the lyrics and inspector scroll below it. */
+@media(max-width:620px){
+  .center-panel{display:contents}
+  .workspace{align-items:stretch}
+  .stage-area{
+    position:sticky;
+    top:0;
+    z-index:30;
+    order:0;
+    flex:0 0 auto;
+    width:100%;
+    background:#141715;
+    box-shadow:0 8px 18px #0008;
+  }
+  .timeline{order:1}
+  .left-panel{order:2}
+  .inspector{order:3}
+}
