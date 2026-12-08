@@ -6,14 +6,37 @@ export class PlaybackClock {
   private listeners = new Set<() => void>();
   constructor() {
     this.audio.preload = 'auto';
-    this.audio.addEventListener('seeked', () => {
-      if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) < 0.08) this.pendingSeekTime = null;
-    });
-    this.audio.addEventListener('ended', () => { this.playing = false; this.time = this.duration; this.pendingSeekTime = null; this.emit(); });
+    this.audio.addEventListener('timeupdate', this.syncFromAudio);
+    this.audio.addEventListener('playing', this.handlePlaying);
+    this.audio.addEventListener('pause', this.handlePause);
+    this.audio.addEventListener('seeked', this.handleSeeked);
+    this.audio.addEventListener('ended', this.handleEnded);
+    document.addEventListener('visibilitychange', this.handleVisibility);
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getSnapshot = () => this.playing;
   private emit() { this.listeners.forEach(fn => fn()); }
+  private syncFromAudio = () => {
+    if (!this.audio.src || this.pendingSeekTime !== null) return;
+    const next = Math.max(0, Math.min(this.duration, this.audio.currentTime));
+    if (Math.abs(next - this.time) > 0.001) { this.time = next; this.emit(); }
+  };
+  private handlePlaying = () => { this.playing = true; this.syncFromAudio(); this.emit(); };
+  private handlePause = () => { this.playing = false; this.syncFromAudio(); this.emit(); };
+  private handleSeeked = () => {
+    if (this.pendingSeekTime !== null) this.pendingSeekTime = null;
+    this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
+    this.emit();
+  };
+  private handleEnded = () => { this.playing = false; this.time = this.duration; this.pendingSeekTime = null; this.emit(); };
+  private handleVisibility = () => {
+    if (document.visibilityState !== 'visible') return;
+    // Mobile browsers throttle animation frames while another app is foregrounded.
+    // Reconcile immediately from the media element before preview and lyrics resume.
+    this.playing = !this.audio.paused && !!this.audio.src;
+    if (this.pendingSeekTime === null) this.syncFromAudio();
+    this.emit();
+  };
   attach(url: string, duration: number) { this.pause(); this.audio.src = url; this.duration = duration; this.seek(0); }
   seek(time: number) {
     const target = Math.max(0, Math.min(this.duration, Number.isFinite(time) ? time : 0));
@@ -29,17 +52,24 @@ export class PlaybackClock {
     this.emit();
   }
   tick() {
-    if (this.playing) {
-      if (this.pendingSeekTime !== null) {
-        if (!this.audio.seeking && Math.abs(this.audio.currentTime - this.pendingSeekTime) < 0.08) this.pendingSeekTime = null;
-        else return this.time;
-      }
-      this.time = this.audio.currentTime;
-      if (this.loop && this.time >= this.loop[1]) this.seek(this.loop[0]);
+    if (this.audio.src && this.pendingSeekTime === null) {
+      this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
+      if (this.playing && this.loop && this.time >= this.loop[1]) this.seek(this.loop[0]);
     }
     return this.time;
   }
   async play() { if (!this.audio.src) throw new Error('audio_missing'); if (this.time >= this.duration - 0.02) this.seek(0); await this.audio.play(); this.playing = true; this.emit(); }
   pause() { this.audio.pause(); this.playing = false; this.emit(); }
-  dispose() { this.pause(); this.pendingSeekTime = null; this.audio.removeAttribute('src'); this.audio.load(); }
+  dispose() {
+    this.pause();
+    document.removeEventListener('visibilitychange', this.handleVisibility);
+    this.audio.removeEventListener('timeupdate', this.syncFromAudio);
+    this.audio.removeEventListener('playing', this.handlePlaying);
+    this.audio.removeEventListener('pause', this.handlePause);
+    this.audio.removeEventListener('seeked', this.handleSeeked);
+    this.audio.removeEventListener('ended', this.handleEnded);
+    this.pendingSeekTime = null;
+    this.audio.removeAttribute('src');
+    this.audio.load();
+  }
 }
