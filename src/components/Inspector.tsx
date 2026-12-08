@@ -23,7 +23,8 @@ export function Inspector({ project: p, change, importFont, installFont, importT
   const { t, i18n } = useTranslation();
   const isChinese = (i18n.resolvedLanguage || i18n.language).startsWith('zh');
   const isTraditional = (i18n.resolvedLanguage || i18n.language) === 'zh-TW';
-  const [pickerOpen, setPickerOpen] = useState(false);\n  const [fontEditOpen, setFontEditOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [fontEditOpen, setFontEditOpen] = useState(false);
   const lastPresetRef = useRef<Project['background']>(p.background === 'custom' ? 'light-tide' : p.background);
   useEffect(() => {
     if (p.background !== 'custom') {
