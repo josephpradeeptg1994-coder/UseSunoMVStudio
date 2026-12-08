@@ -129,6 +129,11 @@ const VisualizerShell = forwardRef<HTMLDivElement, VisualizerShellProps>(({
                 fontFamily: resolveThemeFontStack(theme),
                 fontWeight: resolveThemeFontWeight(theme, 400),
                 opacity: resolvedVisualizerOpacity,
+                '--studio-lyrics-color': theme.lyricsColor || 'currentColor',
+                '--studio-lyrics-stroke-color': theme.lyricsStrokeColor || 'transparent',
+                '--studio-lyrics-stroke-width': `${Math.max(0, Math.min(6, theme.lyricsStrokeWidth || 0))}px`,
+                '--studio-lyrics-glow': `${Math.max(0, Math.min(100, theme.lyricsGlow || 0))}px`,
+                '--studio-lyrics-shadow': `${Math.max(0, Math.min(100, theme.lyricsShadow || 0)}px`,
             }}
             onMouseMove={(event) => {
                 // Back button is intentionally hidden most of the time.
