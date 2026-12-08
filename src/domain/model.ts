@@ -11,7 +11,9 @@ export interface Project {
   auroraBackground?: 'nebula' | 'curtain';
   version: 2; title: string; artist: string; duration: number;
   template: TemplateId; background: BackgroundId; ratio: '16:9' | '9:16' | '1:1'; palette: 'paper' | 'midnight' | 'moss';
-  font: FontId; customFontName?: string; fontWeight: number; fontScale: number; intensity: number; offset: number; estimatedReveal: boolean; autoIntro: boolean;
+  font: FontId; customFontName?: string; fontWeight: number; fontScale: number; intensity: number;
+  /** Optional lyric-only styling. Undefined values preserve each template's native look. */
+  typographyColor?: string; typographyStrokeColor?: string; typographyStrokeWidth?: number; typographyGlow?: number; typographyShadow?: number; offset: number; estimatedReveal: boolean; autoIntro: boolean;
   audioReactivity: 'off' | 'gentle' | 'rhythmic'; audioReactivityAmount: number;
   temperaLayerImages: TemperaProjectImage[];
   coverMimeType?: string; monetPortraitSource: 'cover' | 'custom'; monetPortraitName?: string; monetPortraitMimeType?: string;
