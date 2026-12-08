@@ -95,6 +95,12 @@ export interface Theme {
   fontFamily?: string;
   fontFamilyStack?: string[];
   fontWeight?: number;
+  /** Optional project-level lyric-only styling, consumed by the shared studio shell. */
+  lyricsColor?: string;
+  lyricsStrokeColor?: string;
+  lyricsStrokeWidth?: number;
+  lyricsGlow?: number;
+  lyricsShadow?: number;
   animationIntensity: 'calm' | 'normal' | 'chaotic';
   wordColors?: { word: string; color: string; }[];
   lyricsIcons?: string[];
