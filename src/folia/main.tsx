@@ -78,7 +78,7 @@ function FoliaHost() {
     const customAurora = project.background === 'aurora-nebula' || project.background === 'aurora-curtain';
     return customAurora || project.background === 'light-tide' || project.background === 'custom' ? { transparent: true } : { mode: project.background };
   }, [project?.background]);
-  const refs = useRef({ lines, project, previous: 0 }); refs.current.lines = lines; refs.current.project = project;
+  const refs = useRef({ lines, project, previous: 0, seekRevision: -1 }); refs.current.lines = lines; refs.current.project = project;
   useEffect(() => { if (project) void ensureProjectFont(project); }, [project?.font, project?.customFontName, project?.fontWeight]);
   useEffect(() => { const sync=(event:StorageEvent)=>{if(event.key==='verse-studio-language'&&event.newValue)void i18n.changeLanguage(event.newValue);};addEventListener('storage',sync);return()=>removeEventListener('storage',sync);},[]);
   useEffect(() => {
@@ -218,12 +218,15 @@ function FoliaHost() {
       }
       if (e.data.type === 'verse:tick' && !frameClock.exporting) applyTick(e.data);
     };
-    const applyTick = (data: { time: number; playing: boolean; audio?: Record<string, unknown> }) => {
+    const applyTick = (data: { time: number; playing: boolean; seekRevision?: number; audio?: Record<string, unknown> }) => {
         const p = refs.current.project; if (!p) return;
         const t = data.time - p.offset;
         if (!Number.isFinite(t)) return;
-        // Remount only on an explicit seek to clear real-time spring/exit history.
-        if (Math.abs(t - refs.current.previous) > 0.8 && !frameClock.exporting) setEpoch(n => n + 1);
+        // Reset time-dependent animation state for every explicit seek, including short jumps.
+        if (!frameClock.exporting && typeof data.seekRevision === 'number' && data.seekRevision !== refs.current.seekRevision) {
+          refs.current.seekRevision = data.seekRevision;
+          setEpoch(n => n + 1);
+        }
         refs.current.previous = t;
         time.set(t); setPaused(!data.playing);
         const live = refs.current.lines.findLastIndex((l, i, all) => t >= l.startTime && t < Math.min(getLineRenderEndTime(l), all[i + 1]?.startTime ?? Infinity)); setIndex(old => old === live ? old : live);
