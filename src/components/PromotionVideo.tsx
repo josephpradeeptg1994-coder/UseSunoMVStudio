@@ -36,6 +36,7 @@ export function PromotionVideo({ promotion, close }: { promotion: Promotion; clo
     tick: () => video.current?.currentTime ?? 0,
     get playing() { return !!video.current && !video.current.paused && !video.current.ended; },
     exporting: false,
+    seekRevision: 0,
     seek(time: number) { if (video.current) video.current.currentTime = time; },
   }), []);
 
