@@ -3,6 +3,7 @@ export class PlaybackClock {
   audio = new Audio(); time = 0; duration = 46; playing = false; exporting = false; loop: [number, number] | null = null;
   seekRevision = 0;
   private pendingSeekTime: number | null = null;
+  private seekRetryCount = 0;
   private scrubbing = false;
   private scrubWasPlaying = false;
   private resumeAfterSeek = false;
@@ -31,7 +32,16 @@ export class PlaybackClock {
     // Do not compare against the requested target: mobile decoders can settle at a
     // nearby keyframe, and currentTime after seeked is the authoritative position.
     if (this.audio.seeking) return;
+    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) > 0.5 && this.seekRetryCount < 2) {
+      // A late completion from an earlier request can arrive after a newer target
+      // was requested. Re-issue the latest target instead of accepting stale time
+      // or leaving the clock permanently pending.
+      this.seekRetryCount++;
+      this.audio.currentTime = this.pendingSeekTime;
+      return;
+    }
     this.pendingSeekTime = null;
+    this.seekRetryCount = 0;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
     if (this.resumeAfterSeek) {
@@ -92,6 +102,7 @@ export class PlaybackClock {
 
     const wasPlaying = this.playing && !this.audio.paused;
     this.pendingSeekTime = target;
+    this.seekRetryCount = 0;
     this.resumeAfterSeek = this.resumeAfterSeek || wasPlaying;
     // Pause around explicit seeks so Android Chrome cannot continue decoding from
     // the old playback pipeline while the new media position is being resolved.
