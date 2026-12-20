@@ -27,10 +27,12 @@ export class PlaybackClock {
   private handlePlaying = () => { this.playing = true; this.syncFromAudio(); this.emit(); };
   private handlePause = () => { this.playing = false; this.syncFromAudio(); this.emit(); };
   private handleSeeked = () => {
-    // Mobile browsers may dispatch a delayed seeked event for an earlier request.
-    // Keep the newest target pending until the media element reaches that target.
+    // A seeked event is emitted only after the media element has completed its
+    // active seek. On mobile browsers currentTime may settle a little away from
+    // the requested value (codec/keyframe precision), so comparing it to the
+    // requested target can leave pendingSeekTime set forever and freeze lyrics.
+    // If another seek is still active, this event is stale and must be ignored.
     if (this.audio.seeking) return;
-    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) > 0.08) return;
     this.pendingSeekTime = null;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
