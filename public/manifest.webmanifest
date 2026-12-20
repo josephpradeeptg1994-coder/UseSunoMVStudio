@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "UseSuno MV Studio",
+  "short_name": "UseSuno Studio",
+  "description": "Create lyric videos and music visualizers on your device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#151716",
+  "theme_color": "#151716",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
