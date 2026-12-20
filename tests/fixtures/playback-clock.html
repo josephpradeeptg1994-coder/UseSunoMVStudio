@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Playback clock browser fixture</title></head>
+<body>
+  <main>
+    <output id="state">loading</output>
+    <button id="play">Play</button>
+    <button id="pause">Pause</button>
+    <button id="seek-forward">Seek forward</button>
+    <button id="seek-backward">Seek backward</button>
+    <button id="rapid-seek">Rapid seek</button>
+    <button id="scrub">Scrub and resume</button>
+    <button id="settle">Settle latest seek</button>
+  </main>
+  <script type="module">
+    import { PlaybackClock } from '../../src/audio/clock.ts';
+    const clock = new PlaybackClock();
+    clock.attach('blob:browser-fixture', 60);
+    const audio = clock.audio;
+    window.__clock = clock;
+    window.__audio = audio;
+    const output = document.querySelector('#state');
+    const render = () => {
+      output.textContent = JSON.stringify({
+        time: clock.time,
+        playing: clock.playing,
+        paused: audio.paused,
+        seeking: audio.seeking
+      });
+    };
+    clock.subscribe(render);
+    document.querySelector('#play').onclick = () => clock.play();
+    document.querySelector('#pause').onclick = () => clock.pause();
+    document.querySelector('#seek-forward').onclick = () => clock.seek(35);
+    document.querySelector('#seek-backward').onclick = () => clock.seek(7);
+    document.querySelector('#rapid-seek').onclick = () => { clock.seek(12); clock.seek(48); };
+    document.querySelector('#scrub').onclick = async () => {
+      await clock.play();
+      clock.beginScrub();
+      clock.previewSeek(18);
+      clock.previewSeek(29);
+      clock.finishScrub(29);
+      render();
+    };
+    document.querySelector('#settle').onclick = () => {
+      audio.settle(audio.currentTime);
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
