@@ -27,7 +27,11 @@ export class PlaybackClock {
   private handlePlaying = () => { this.playing = true; this.syncFromAudio(); this.emit(); };
   private handlePause = () => { this.playing = false; this.syncFromAudio(); this.emit(); };
   private handleSeeked = () => {
-    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) >= 0.08) return;
+    // A seeked event can be delivered for an earlier/coalesced seek on mobile browsers.
+    // While the media element is still seeking, keep waiting for its final settled position.
+    if (this.audio.seeking) return;
+    // The media element is authoritative: never leave the clock pending because the
+    // browser settled at a nearby keyframe or coalesced rapid seek requests.
     this.pendingSeekTime = null;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
