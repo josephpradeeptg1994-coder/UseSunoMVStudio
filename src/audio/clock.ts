@@ -3,6 +3,9 @@ export class PlaybackClock {
   audio = new Audio(); time = 0; duration = 46; playing = false; exporting = false; loop: [number, number] | null = null;
   seekRevision = 0;
   private pendingSeekTime: number | null = null;
+  private scrubbing = false;
+  private scrubWasPlaying = false;
+  private resumeAfterSeek = false;
   private listeners = new Set<() => void>();
   constructor() {
     this.audio.preload = 'auto';
@@ -17,7 +20,7 @@ export class PlaybackClock {
   getSnapshot = () => this.playing;
   private emit() { this.listeners.forEach(fn => fn()); }
   private syncFromAudio = () => {
-    if (!this.audio.src || this.pendingSeekTime !== null) return;
+    if (!this.audio.src || this.pendingSeekTime !== null || this.scrubbing) return;
     const next = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     if (Math.abs(next - this.time) > 0.001) { this.time = next; this.emit(); }
   };
@@ -28,6 +31,7 @@ export class PlaybackClock {
     this.pendingSeekTime = null;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
+    if (this.resumeAfterSeek) { this.resumeAfterSeek = false; void this.play().catch(() => {}); }
   };
   private handleEnded = () => { this.playing = false; this.time = this.duration; this.pendingSeekTime = null; this.emit(); };
   private handleVisibility = () => {
@@ -39,7 +43,33 @@ export class PlaybackClock {
     this.emit();
   };
   attach(url: string, duration: number) { this.pause(); this.audio.src = url; this.duration = duration; this.seek(0); }
+  beginScrub() {
+    if (this.scrubbing) return;
+    this.scrubbing = true;
+    this.scrubWasPlaying = this.playing && !this.audio.paused;
+    if (this.scrubWasPlaying) this.audio.pause();
+    this.playing = false;
+    this.emit();
+  }
+  previewSeek(time: number) {
+    const target = Math.max(0, Math.min(this.duration, Number.isFinite(time) ? time : 0));
+    this.time = target;
+    this.seekRevision++;
+    this.emit();
+  }
+  finishScrub(time = this.time) {
+    if (!this.scrubbing) { this.seek(time); return; }
+    this.scrubbing = false;
+    this.resumeAfterSeek = this.scrubWasPlaying;
+    this.scrubWasPlaying = false;
+    this.seek(time);
+    if (this.resumeAfterSeek && this.pendingSeekTime === null) {
+      this.resumeAfterSeek = false;
+      void this.play().catch(() => {});
+    }
+  }
   seek(time: number) {
+    this.scrubbing = false;
     const target = Math.max(0, Math.min(this.duration, Number.isFinite(time) ? time : 0));
     this.time = target;
     this.seekRevision++;
@@ -53,7 +83,7 @@ export class PlaybackClock {
     this.emit();
   }
   tick() {
-    if (this.audio.src && this.pendingSeekTime === null) {
+    if (this.audio.src && this.pendingSeekTime === null && !this.scrubbing) {
       this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
       if (this.playing && this.loop && this.time >= this.loop[1]) this.seek(this.loop[0]);
     }
@@ -70,6 +100,8 @@ export class PlaybackClock {
     this.audio.removeEventListener('seeked', this.handleSeeked);
     this.audio.removeEventListener('ended', this.handleEnded);
     this.pendingSeekTime = null;
+    this.scrubbing = false;
+    this.resumeAfterSeek = false;
     this.audio.removeAttribute('src');
     this.audio.load();
   }
