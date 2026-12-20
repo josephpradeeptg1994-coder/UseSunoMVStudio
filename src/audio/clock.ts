@@ -1,8 +1,9 @@
-// A single media clock supplies the canvas, transport, timeline and timing editor.
+// One media element is authoritative. All preview surfaces read its confirmed media time.
 export class PlaybackClock {
   audio = new Audio(); time = 0; duration = 46; playing = false; exporting = false; loop: [number, number] | null = null;
   seekRevision = 0;
   private pendingSeekTime: number | null = null;
+  private seekRetryCount = 0;
   private scrubbing = false;
   private scrubWasPlaying = false;
   private resumeAfterSeek = false;
@@ -27,22 +28,30 @@ export class PlaybackClock {
   private handlePlaying = () => { this.playing = true; this.syncFromAudio(); this.emit(); };
   private handlePause = () => { this.playing = false; this.syncFromAudio(); this.emit(); };
   private handleSeeked = () => {
-    // Ignore completion events while a newer seek is still active. Once the
-    // active seek settles, tolerate small mobile decoder/keyframe differences,
-    // but never let a completion from a distant earlier target replace the
-    // newest requested position.
+    // A seek is complete only when the media element says it is no longer seeking.
+    // Do not compare against the requested target: mobile decoders can settle at a
+    // nearby keyframe, and currentTime after seeked is the authoritative position.
     if (this.audio.seeking) return;
-    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) > 0.5) return;
+    if (this.pendingSeekTime !== null && Math.abs(this.audio.currentTime - this.pendingSeekTime) > 0.5 && this.seekRetryCount < 2) {
+      // A late completion from an earlier request can arrive after a newer target
+      // was requested. Re-issue the latest target instead of accepting stale time
+      // or leaving the clock permanently pending.
+      this.seekRetryCount++;
+      this.audio.currentTime = this.pendingSeekTime;
+      return;
+    }
     this.pendingSeekTime = null;
+    this.seekRetryCount = 0;
     this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
     this.emit();
-    if (this.resumeAfterSeek) { this.resumeAfterSeek = false; void this.play().catch(() => {}); }
+    if (this.resumeAfterSeek) {
+      this.resumeAfterSeek = false;
+      void this.play().catch(() => {});
+    }
   };
-  private handleEnded = () => { this.playing = false; this.time = this.duration; this.pendingSeekTime = null; this.emit(); };
+  private handleEnded = () => { this.playing = false; this.time = this.duration; this.pendingSeekTime = null; this.resumeAfterSeek = false; this.emit(); };
   private handleVisibility = () => {
     if (document.visibilityState !== 'visible') return;
-    // Mobile browsers throttle animation frames while another app is foregrounded.
-    // Reconcile immediately from the media element before preview and lyrics resume.
     this.playing = !this.audio.paused && !!this.audio.src;
     if (this.pendingSeekTime === null) this.syncFromAudio();
     this.emit();
@@ -68,23 +77,40 @@ export class PlaybackClock {
     this.resumeAfterSeek = this.scrubWasPlaying;
     this.scrubWasPlaying = false;
     this.seek(time);
-    if (this.resumeAfterSeek && this.pendingSeekTime === null) {
-      this.resumeAfterSeek = false;
-      void this.play().catch(() => {});
-    }
   }
   seek(time: number) {
     this.scrubbing = false;
     const target = Math.max(0, Math.min(this.duration, Number.isFinite(time) ? time : 0));
-    this.time = target;
     this.seekRevision++;
-    if (this.audio.src) {
-      this.pendingSeekTime = target;
-      this.audio.currentTime = target;
-      if (!this.audio.seeking && Math.abs(this.audio.currentTime - target) < 0.08) this.pendingSeekTime = null;
-    } else {
+    if (!this.audio.src) {
       this.pendingSeekTime = null;
+      this.time = target;
+      this.emit();
+      return;
     }
+
+    // If this is already the settled position, avoid creating a seek transaction.
+    if (this.pendingSeekTime === null && !this.audio.seeking && Math.abs(this.audio.currentTime - target) < 0.02) {
+      this.time = Math.max(0, Math.min(this.duration, this.audio.currentTime));
+      this.emit();
+      if (this.resumeAfterSeek) {
+        this.resumeAfterSeek = false;
+        void this.play().catch(() => {});
+      }
+      return;
+    }
+
+    const wasPlaying = this.playing && !this.audio.paused;
+    this.pendingSeekTime = target;
+    this.seekRetryCount = 0;
+    this.resumeAfterSeek = this.resumeAfterSeek || wasPlaying;
+    // Pause around explicit seeks so Android Chrome cannot continue decoding from
+    // the old playback pipeline while the new media position is being resolved.
+    if (wasPlaying) this.audio.pause();
+    this.time = target;
+    this.audio.currentTime = target;
+    // Intentionally do not clear pendingSeekTime here. currentTime can reflect the
+    // requested value before the asynchronous seek has actually completed.
     this.emit();
   }
   tick() {
@@ -94,8 +120,24 @@ export class PlaybackClock {
     }
     return this.time;
   }
-  async play() { if (!this.audio.src) throw new Error('audio_missing'); if (this.time >= this.duration - 0.02) this.seek(0); await this.audio.play(); this.playing = true; this.emit(); }
-  pause() { this.audio.pause(); this.playing = false; this.emit(); }
+  async play() {
+    if (!this.audio.src) throw new Error('audio_missing');
+    if (this.pendingSeekTime !== null || this.audio.seeking) {
+      this.resumeAfterSeek = true;
+      return;
+    }
+    if (this.time >= this.duration - 0.02) this.seek(0);
+    if (this.pendingSeekTime !== null) { this.resumeAfterSeek = true; return; }
+    await this.audio.play();
+    this.playing = true;
+    this.emit();
+  }
+  pause() {
+    this.resumeAfterSeek = false;
+    this.audio.pause();
+    this.playing = false;
+    this.emit();
+  }
   dispose() {
     this.pause();
     document.removeEventListener('visibilitychange', this.handleVisibility);
