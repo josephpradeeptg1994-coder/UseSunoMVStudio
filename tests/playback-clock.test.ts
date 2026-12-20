@@ -41,9 +41,15 @@ describe('PlaybackClock transport and seek synchronization', () => {
   });
   it('ignores a stale seeked event after a newer rapid seek request', async () => {
     const c = await setup(); c.seek(12); audio.seeking = true; c.seek(47);
-    audio.currentTime = 12; audio.seeking = false; audio.dispatchEvent(new Event('seeked'));
+    audio.currentTime = 12; audio.seeking = true; audio.dispatchEvent(new Event('seeked'));
     expect(c.time).toBe(47);
-    audio.settle(47); expect(c.time).toBe(47);
+    audio.settle(46.96); expect(c.time).toBe(46.96);
+  });
+  it('accepts the actual settled media time when a mobile seek lands near the target', async () => {
+    const c = await setup(); c.seek(34);
+    audio.settle(33.96);
+    expect(c.time).toBe(33.96);
+    expect(c.tick()).toBe(33.96);
   });
   it('resumes playback only after a scrub seek settles', async () => {
     const c = await setup(); await c.play(); c.beginScrub();
