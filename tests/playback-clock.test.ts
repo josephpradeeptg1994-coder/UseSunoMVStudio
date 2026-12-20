@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 class FakeAudio extends EventTarget {
-  src = ''; preload = ''; currentTime = 0; duration = 60; paused = true; seeking = false;
+  src = ''; preload = ''; private position = 0; duration = 60; paused = true; seeking = false;
+  get currentTime() { return this.position; }
+  set currentTime(value: number) { this.position = value; this.seeking = true; }
   play = vi.fn(async () => { this.paused = false; this.dispatchEvent(new Event('playing')); });
   pause = vi.fn(() => { this.paused = true; this.dispatchEvent(new Event('pause')); });
   load = vi.fn();
   removeAttribute(name: string) { if (name === 'src') this.src = ''; }
-  settle(time = this.currentTime) { this.currentTime = time; this.seeking = false; this.dispatchEvent(new Event('seeked')); }
+  settle(time = this.currentTime) { this.position = time; this.seeking = false; this.dispatchEvent(new Event('seeked')); }
 }
 let audio: FakeAudio;
 let clock: import('../src/audio/clock').PlaybackClock;
