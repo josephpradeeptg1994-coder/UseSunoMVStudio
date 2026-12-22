@@ -77,7 +77,7 @@ describe('PCM PlaybackClock', () => {
     const c = await setup();
     c.loop = [10, 20];
     await c.play();
-    context.currentTime = 10.5;
+    context.currentTime = 20.5;
     expect(c.tick()).toBe(10);
     await Promise.resolve();
     expect(context.sources.at(-1)?.start).toHaveBeenCalledWith(0, 10, 50);
