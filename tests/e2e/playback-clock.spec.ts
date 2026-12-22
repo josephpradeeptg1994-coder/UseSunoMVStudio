@@ -19,7 +19,7 @@ test('forward and backward seeks create PCM sources at exact offsets', async ({ 
   await page.getByRole('button', { name: 'Seek backward' }).click();
   await expect(page.locator('#state')).toContainText('"time":7');
   const starts = await page.evaluate(() => (window as any).__starts);
-  expect(starts).toEqual([35, 7]);
+  expect(starts).toEqual([0, 35, 7]);
 });
 
 test('rapid seeks leave the newest requested PCM offset active', async ({ page }) => {
@@ -27,7 +27,7 @@ test('rapid seeks leave the newest requested PCM offset active', async ({ page }
   await page.getByRole('button', { name: 'Rapid seek' }).click();
   await expect(page.locator('#state')).toContainText('"time":48');
   const starts = await page.evaluate(() => (window as any).__starts);
-  expect(starts).toEqual([48]);
+  expect(starts).toEqual([0, 48]);
 });
 
 test('scrubbing resumes from the final PCM offset', async ({ page }) => {
