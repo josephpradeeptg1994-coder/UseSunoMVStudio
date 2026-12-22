@@ -71,7 +71,6 @@ export class PlaybackClock {
       try { old.stop(); } catch { /* already stopped */ }
       try { old.disconnect(); } catch { /* already disconnected */ }
     }
-    if (this.playing) this.offset = this.currentTime();
     this.playing = false;
   }
   private startSource(at: number) {
