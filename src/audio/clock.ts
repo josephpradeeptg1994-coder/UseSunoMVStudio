@@ -125,7 +125,8 @@ export class PlaybackClock {
   }
   seek(time: number) {
     const target = Math.max(0, Math.min(this.duration, Number.isFinite(time) ? time : 0));
-    const resume = this.playing;
+    const resume = this.playing || this.resumeAfterSeek;
+    this.resumeAfterSeek = resume;
     this.stopSource();
     this.scrubbing = false;
     this.offset = this.time = target;
@@ -134,8 +135,10 @@ export class PlaybackClock {
     if (resume && this.buffer) {
       const token = this.generation;
       void this.ensureContext().resume().then(() => {
-        if (token === this.generation && !this.disposed) this.startSource(target);
+        if (token === this.generation && !this.disposed) { this.resumeAfterSeek = false; this.startSource(target); }
       }).catch(() => { this.playing = false; this.emit(); });
+    } else {
+      this.resumeAfterSeek = false;
     }
   }
   tick() {
