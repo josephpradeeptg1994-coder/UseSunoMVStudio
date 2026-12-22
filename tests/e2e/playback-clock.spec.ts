@@ -13,6 +13,7 @@ test('play and pause use the decoded PCM buffer', async ({ page }) => {
 });
 
 test('forward and backward seeks create PCM sources at exact offsets', async ({ page }) => {
+  await page.getByRole('button', { name: 'Play' }).click();
   await page.getByRole('button', { name: 'Seek forward' }).click();
   await expect(page.locator('#state')).toContainText('"time":35');
   await page.getByRole('button', { name: 'Seek backward' }).click();
@@ -22,6 +23,7 @@ test('forward and backward seeks create PCM sources at exact offsets', async ({ 
 });
 
 test('rapid seeks leave the newest requested PCM offset active', async ({ page }) => {
+  await page.getByRole('button', { name: 'Play' }).click();
   await page.getByRole('button', { name: 'Rapid seek' }).click();
   await expect(page.locator('#state')).toContainText('"time":48');
   const starts = await page.evaluate(() => (window as any).__starts);
