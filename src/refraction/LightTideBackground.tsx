@@ -104,19 +104,21 @@ export function LightTideBackground({
     if (!container || !target) return;
 
     const schemes = getOceanicSchemes(theme, isDaylight);
+    const mobile = /Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4;
     const renderer = createNebulaCanvas({
       canvas: target,
       container,
       fragmentSource: lightTideShader,
       autoStart: false,
       trackPointer: true,
-      renderScale: (/Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4) ? 0.46 : 0.72,
+      renderScale: mobile ? 0.46 : 0.72,
       schemes,
     });
 
     let frame = 0;
     let smoothTime = currentTime.get();
     let previousStamp = performance.now();
+    let lastRenderStamp = 0;
     let prevBass = 0;
     let onsetPulse = 0;
 
@@ -221,6 +223,8 @@ export function LightTideBackground({
     resize.observe(container);
 
     const draw = (stamp: number) => {
+      if (mobile && stamp - lastRenderStamp < 32) { frame = requestAnimationFrame(draw); return; }
+      lastRenderStamp = stamp;
       const targetTime = currentTime.get();
       const delta = Math.min(0.05, Math.max(0, (stamp - previousStamp) / 1000));
       smoothTime += (targetTime - smoothTime) * (1 - Math.exp(-delta * 12));
