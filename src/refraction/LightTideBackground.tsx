@@ -104,7 +104,7 @@ export function LightTideBackground({
     if (!container || !target) return;
 
     const schemes = getOceanicSchemes(theme, isDaylight);
-    const mobile = /Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4;
+    const mobile = /Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8) <= 4;
     const renderer = createNebulaCanvas({
       canvas: target,
       container,
