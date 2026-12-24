@@ -356,7 +356,8 @@
       this._pointerInside = true;
       this._pointer.x = event.clientX - bounds.left;
       this._pointer.y = event.clientY - bounds.top;
-      this._probePointerPixel = true;
+      this._probePointerPixel = false;
+      this._targetRipple = 1;
     }
 
     _onPointerLeave() {
@@ -456,19 +457,7 @@
       gl.uniform1f(this.uniforms.audioTreble, this._audioResponse.treble);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-      if (
-        this._pointerInside &&
-        (this._probePointerPixel || this._frameCount % 20 === 0) &&
-        this.options.trackPointer
-      ) {
-        const pixelX = Math.floor(this._pointer.x * this._renderScale);
-        const pixelY = Math.floor((bounds.height - this._pointer.y) * this._renderScale);
-        if (pixelX >= 0 && pixelX < this.canvas.width && pixelY >= 0 && pixelY < this.canvas.height) {
-          gl.readPixels(pixelX, pixelY, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this._pixelBuffer);
-          this._targetRipple = (this._pixelBuffer[0] + this._pixelBuffer[1] + this._pixelBuffer[2]) > 25 ? 1 : 0;
-        }
-        this._probePointerPixel = false;
-      }
+
     }
 
     _render(timestamp) {
