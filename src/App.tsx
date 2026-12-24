@@ -59,8 +59,8 @@ export default function App() {
   const attach = useCallback((blob: Blob | null, decoded: AudioBuffer | null, duration: number) => {
     clock.pause(); if (sourceUrl.current) URL.revokeObjectURL(sourceUrl.current);
     setAudio(blob); setBuffer(decoded); setPeaks(decoded ? envelope(decoded) : []); setAudioAnalysis(decoded ? analyzeAudio(decoded) : emptyAudioAnalysis());
-    if (blob && decoded) { sourceUrl.current = URL.createObjectURL(blob); clock.attach(sourceUrl.current, decoded.duration); }
-    else { sourceUrl.current = ''; clock.audio.removeAttribute('src'); clock.duration = duration; clock.seek(0); }
+    if (blob && decoded) { sourceUrl.current = ''; clock.attach(decoded, decoded.duration); }
+    else { sourceUrl.current = ''; clock.detach(duration); }
   }, [clock]);
   useEffect(() => {
     let alive = true;

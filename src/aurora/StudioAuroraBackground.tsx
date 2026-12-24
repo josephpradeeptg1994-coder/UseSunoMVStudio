@@ -33,10 +33,13 @@ export function StudioAuroraBackground({ mode, currentTime, audioBands, theme, i
             { deepBlue: [0.05,0.024,0.18], orange: [0.24,0.13,0.58], warmYellow: [0.56,0.46,0.92], cyanRim: [0.53,0.55,1] },
             { deepBlue: [0.075,0.012,0.18], orange: [0.42,0.08,0.6], warmYellow: [0.78,0.32,0.88], cyanRim: [0.68,0.34,1] },
           ];
-    const renderer = createNebulaCanvas({ canvas: target, container, fragmentSource: mode === 'aurora-curtain' ? curtainShader : undefined, autoStart: false, trackPointer: false, renderScale: mode === 'aurora-nebula' ? .64 : .72, schemes });
-    let frame = 0, smoothTime = currentTime.get(), previousStamp = performance.now();
+    const mobile = /Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8) <= 4;
+    const renderer = createNebulaCanvas({ canvas: target, container, fragmentSource: mode === 'aurora-curtain' ? curtainShader : undefined, autoStart: false, trackPointer: false, renderScale: mobile ? (mode === 'aurora-curtain' ? .42 : .46) : (mode === 'aurora-nebula' ? .64 : .72), schemes });
+    let frame = 0, smoothTime = currentTime.get(), previousStamp = performance.now(), lastRenderStamp = 0;
     const resize = new ResizeObserver(() => renderer.resize()); resize.observe(container);
     const draw = (stamp: number) => {
+      if (mobile && stamp - lastRenderStamp < 32) { frame = requestAnimationFrame(draw); return; }
+      lastRenderStamp = stamp;
       const targetTime = currentTime.get();
       const delta = Math.min(.05, Math.max(0, (stamp - previousStamp) / 1000));
       smoothTime += (targetTime - smoothTime) * (1 - Math.exp(-delta * 12));

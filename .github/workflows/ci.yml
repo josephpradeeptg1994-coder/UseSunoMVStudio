@@ -22,7 +22,7 @@ jobs:
       - name: Run tests
         run: npm test
       - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run Chromium browser tests
         run: npm run test:e2e
       - name: Typecheck and production build
