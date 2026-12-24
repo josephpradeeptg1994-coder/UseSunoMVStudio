@@ -110,7 +110,7 @@ export function LightTideBackground({
       fragmentSource: lightTideShader,
       autoStart: false,
       trackPointer: true,
-      renderScale: 0.72,
+      renderScale: (/Android|Mobile|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4) ? 0.46 : 0.72,
       schemes,
     });
 
