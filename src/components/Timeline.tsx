@@ -85,7 +85,7 @@ export function Timeline({ project, peaks, clock, selected, select }: { project:
     </div>
     <div className="timeline-body">
       <div className="track-labels"><span>{t('timeline.time')}</span><span><AudioLines size={14}/>{t('timeline.audio')}</span><span><Type size={14}/>{t('timeline.lyrics')}</span></div>
-      <div className="timeline-scroll" ref={viewport} onScroll={() => { if (clock.playing && autoFollow) setAutoFollow(false); }}>
+      <div className="timeline-scroll" ref={viewport} onPointerDown={() => { if (clock.playing) setAutoFollow(false); }}>
         <div className="tracks" style={{ width: `${zoom * 100}%` }} ref={track}
           onPointerDown={e => {
             if ((e.target as HTMLElement).closest('button,.playhead')) return;
