@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "UseSuno MV Studio",
-  "short_name": "UseSuno Studio",
-  "description": "Create lyric videos and music visualizers on your device.",
+  "name": "EE Lyrics Engine",
+  "short_name": "EE Lyrics",
+  "description": "A private, local-first lyrics and music visual studio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,6 +10,11 @@
   "background_color": "#151716",
   "theme_color": "#151716",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
