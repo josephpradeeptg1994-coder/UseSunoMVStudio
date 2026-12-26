@@ -94,18 +94,15 @@ export function UpdateCenter({ open, close }: { open: boolean; close: () => void
     setStatus('idle');
   };
 
-  const downloadApp = async (kind: 'android' | 'web') => {
-    const artifact = result?.manifest.application[kind];
+  const downloadApp = async () => {
+    const artifact = result?.manifest.application.android;
     if (!artifact) return;
     setStatus('downloading');
-    setMessage('Downloading and verifying the ' + kind + ' update…');
+    setMessage('Downloading and verifying the Android APK…');
     try {
-      const extension = kind === 'android' ? 'apk' : 'zip';
-      await downloadVerified(artifact.url, artifact.sha256, 'usesuno-mv-studio-' + result!.manifest.application.version + '.' + extension);
+      await downloadVerified(artifact.url, artifact.sha256, 'usesuno-mv-studio-' + result!.manifest.application.version + '.apk');
       setStatus('ready');
-      setMessage(kind === 'android'
-        ? 'APK verified and saved. Open it from Downloads and confirm installation in Android.'
-        : 'Web bundle verified and saved. It is not activated automatically; PWA activation is a separate stage.');
+      setMessage('APK verified and saved. Open it from Downloads and confirm installation in Android.');
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : 'Download failed.');
@@ -139,14 +136,14 @@ export function UpdateCenter({ open, close }: { open: boolean; close: () => void
         <div className="update-result-row"><span>Application</span><strong>{result.applicationUpdateAvailable ? 'v' + result.manifest.application.version + ' available' : 'Up to date'}</strong></div>
         {result.manifest.application.releaseNotes.map((note, index) => <p className="update-release-note" key={index}>• {note}</p>)}
         {result.applicationUpdateAvailable && <div className="update-downloads">
-          {result.manifest.application.android && <button onClick={() => void downloadApp('android')}><Download size={14}/> Download Android APK</button>}
-          {result.manifest.application.web && <button onClick={() => void downloadApp('web')}><Download size={14}/> Download web bundle</button>}
+          {result.manifest.application.android && <button onClick={() => void downloadApp()}><Download size={14}/> Download Android APK</button>}
+          {result.manifest.application.web && <p className="update-release-note">The web version is delivered through the PWA service worker. Accept the in-app update notice when the new version is ready.</p>}
         </div>}
         {result.manifest.resourcePack && <div className="update-result-row"><span>Resource pack</span><strong>{result.resourcePackUpdateAvailable ? 'v' + result.manifest.resourcePack.version + ' available' : 'Up to date'}</strong></div>}
         {result.resourcePackUpdateAvailable && <button className="update-primary" onClick={() => void installPack()} disabled={status === 'downloading'}><Download size={14}/> Download and activate pack</button>}
       </div>}
       <div className="update-actions"><button onClick={() => void check()} disabled={status === 'checking' || status === 'downloading'}><RefreshCw size={14} className={status === 'checking' ? 'update-spin' : ''}/> Check now</button><button onClick={close}>Done</button></div>
-      <p className="update-footnote">APK installation always requires Android confirmation. Web bundle activation will be handled in the separate PWA stage.</p>
+      <p className="update-footnote">PWA updates are staged by the service worker and activated only after you choose Update now. Android APK installation always requires Android confirmation.</p>
     </section>
   </div>;
 }
