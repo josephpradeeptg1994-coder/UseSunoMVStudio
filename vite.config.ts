@@ -1,14 +1,14 @@
 import { defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { complianceArtifacts } from './scripts/compliance';
 
 
-function pwaServiceWorker() {
+function pwaServiceWorker(): Plugin {
   return {
     name: 'usesuno-pwa-service-worker',
-    generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+    generateBundle(_options, bundle) {
       const files = Object.keys(bundle).filter(file => /\\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(file));
       const buildId = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, '');
       const cacheName = 'usesuno-studio-' + buildId;
