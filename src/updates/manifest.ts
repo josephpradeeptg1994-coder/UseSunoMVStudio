@@ -180,7 +180,8 @@ function canonicalize(value: unknown): string {
 
 /** Returns the exact UTF-8 payload the release publisher must sign (signature field omitted). */
 export function getManifestSigningPayload(manifest: SignedUpdateManifest): Uint8Array {
-  const { signature: _signature, ...unsigned } = manifest;
+  const unsigned = { ...manifest };
+  delete (unsigned as Partial<SignedUpdateManifest>).signature;
   return new TextEncoder().encode(canonicalize(unsigned));
 }
 
