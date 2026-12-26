@@ -4,6 +4,53 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { complianceArtifacts } from './scripts/compliance';
 
+
+function pwaServiceWorker() {
+  return {
+    name: 'usesuno-pwa-service-worker',
+    generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+      const files = Object.keys(bundle).filter(file => /\\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(file));
+      const buildId = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, '');
+      const cacheName = 'usesuno-studio-' + buildId;
+      const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', ...files.map(file => '/' + file)]));
+      const source = [
+        "const CACHE_PREFIX = 'usesuno-studio-';",
+        "const CACHE_NAME = " + JSON.stringify(cacheName) + ";",
+        "const PRECACHE_URLS = " + JSON.stringify(precacheUrls) + ";",
+        "self.addEventListener('install', event => {",
+        "  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS)));",
+        "});",
+        "self.addEventListener('activate', event => {",
+        "  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));",
+        "});",
+        "self.addEventListener('message', event => {",
+        "  if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting();",
+        "});",
+        "self.addEventListener('fetch', event => {",
+        "  const request = event.request;",
+        "  if (request.method !== 'GET') return;",
+        "  const url = new URL(request.url);",
+        "  if (url.origin !== self.location.origin) return;",
+        "  if (request.mode === 'navigate') {",
+        "    event.respondWith(fetch(request).then(response => {",
+        "      if (response.ok) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy)); }",
+        "      return response;",
+        "    }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')) || Response.error()));",
+        "    return;",
+        "  }",
+        "  if (PRECACHE_URLS.includes(url.pathname)) {",
+        "    event.respondWith(caches.match(request).then(hit => hit || fetch(request).then(response => {",
+        "      if (response.ok) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }",
+        "      return response;",
+        "    })));",
+        "  }",
+        "});",
+      ].join('\\n');
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    },
+  };
+}
+
 // Folia is built as an isolated document, preserving its viewport and utility CSS.
 export default defineConfig(({ mode = 'development' }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -20,7 +67,7 @@ export default defineConfig(({ mode = 'development' }) => {
       __GA_MEASUREMENT_ID__: JSON.stringify(gaId),
       __CLARITY_PROJECT_ID__: JSON.stringify(clarityId),
     },
-    plugins: [react(), tailwindcss(), complianceArtifacts(), {
+    plugins: [react(), tailwindcss(), complianceArtifacts(), pwaServiceWorker(), {
       name: 'promotion-preview-frame-policy',
       generateBundle() {
         // Pages redirects .html URLs to their extensionless paths.
