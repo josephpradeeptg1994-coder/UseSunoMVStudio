@@ -30,6 +30,6 @@
   },
   "signature": {
     "algorithm": "Ed25519",
-    "value": "REPLACE_WITH_REAL_BASE64_SIGNATURE"
+    "value": "AA=="
   }
 }
