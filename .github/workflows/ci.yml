@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [pwa-capacitor-dev]
+    branches: [pwa-capacitor-dev, feature/app-update-architecture]
   pull_request:
     branches: [pwa-capacitor-dev]
 
