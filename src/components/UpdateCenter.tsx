@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, RefreshCw, ShieldCheck, X } from 'lucide-react';
-import { createIndexedDbResourcePackStore, createUpdateManager, UpdateManagerError, type UpdateCheckResult } from '../updates/manager';
+import { createIndexedDbResourcePackStore, createUpdateManager, type UpdateCheckResult } from '../updates/manager';
 import type { UpdateChannel } from '../updates/manifest';
 import { studioVersion } from '../domain/about';
 
