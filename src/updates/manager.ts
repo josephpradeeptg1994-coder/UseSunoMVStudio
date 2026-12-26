@@ -120,10 +120,6 @@ interface StoredPack {
   sha256: string;
 }
 
-interface PackMetadata {
-  activeVersion: string | null;
-  previousVersion: string | null;
-}
 
 function openPackDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
