@@ -1,0 +1,35 @@
+{
+  "_exampleOnly": true,
+  "_note": "Not a live release manifest. Replace example URLs, digests, versions and signature using the release publisher.",
+  "schemaVersion": 1,
+  "productId": "usesuno-mv-studio",
+  "channel": "stable",
+  "publishedAt": "2026-12-26T00:00:00.000Z",
+  "application": {
+    "version": "0.3.2",
+    "minimumSupportedVersion": "0.3.0",
+    "releaseNotes": [
+      "Example release notes only. Replace before publishing."
+    ],
+    "web": {
+      "url": "https://updates.example.com/web-build.zip",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "android": {
+      "versionCode": 302,
+      "packageId": "com.usesuno.mvstudio",
+      "url": "https://updates.example.com/app-release.apk",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "resourcePack": {
+    "version": "1.0.1",
+    "minimumApplicationVersion": "0.3.0",
+    "url": "https://updates.example.com/resource-pack.zip",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value": "REPLACE_WITH_REAL_BASE64_SIGNATURE"
+  }
+}
