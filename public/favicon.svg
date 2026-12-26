@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#c6e6a5"/><path d="M15 31v7m7-18v28m7-22v16m7-27v34m7-25v18m7-11v7" fill="none" stroke="#26331f" stroke-width="4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#260b13"/><stop offset=".48" stop-color="#111318"/><stop offset="1" stop-color="#071b3b"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff4a58"/><stop offset=".52" stop-color="#c71935"/><stop offset="1" stop-color="#790e26"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#72baff"/><stop offset=".5" stop-color="#2469d8"/><stop offset="1" stop-color="#12316e"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe8a0"/><stop offset=".45" stop-color="#c5a45b"/><stop offset="1" stop-color="#8b672e"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff3c2" stop-opacity=".95"/><stop offset=".22" stop-color="#f5c86c" stop-opacity=".45"/><stop offset="1" stop-color="#f5c86c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="86" fill="url(#bg)"/>
+  <path d="M0 86Q0 0 86 0H256V512H86Q0 512 0 426Z" fill="#9d1830" opacity=".12"/>
+  <path d="M256 0H426Q512 0 512 86V426Q512 512 426 512H256Z" fill="#1c5bb7" opacity=".13"/>
+  <rect x="12" y="12" width="488" height="488" rx="76" fill="none" stroke="url(#gold)" stroke-width="8"/>
+  <rect x="25" y="25" width="462" height="462" rx="65" fill="none" stroke="#f3d68c" stroke-opacity=".28" stroke-width="2"/>
+  <g stroke="url(#gold)" stroke-width="7" stroke-linejoin="round">
+    <path d="M91 160H237L216 185H139V237H211L192 260H139V312H216L237 337H91Z" fill="url(#red)"/>
+    <path d="M421 160H275L296 185H373V237H301L320 260H373V312H296L275 337H421Z" fill="url(#blue)"/>
+  </g>
+  <path d="M256 194V320" stroke="url(#gold)" stroke-width="2" opacity=".55"/>
+  <circle cx="256" cy="252" r="54" fill="url(#glow)"/>
+  <path d="M256 226L262 246L282 252L262 258L256 278L250 258L230 252L250 246Z" fill="#fff0b4"/>
+  <path d="M116 378Q256 420 396 378" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+</svg>
