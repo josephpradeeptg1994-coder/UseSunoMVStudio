@@ -2,7 +2,7 @@
   "id": "/",
   "name": "EE Lyrics Engine",
   "short_name": "EE Lyrics",
-  "description": "A private, local-first lyrics and music visual studio.",
+  "description": "Create synchronized lyrics videos and music visuals in your private studio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,9 +11,15 @@
   "theme_color": "#151716",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/ee-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ee-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
