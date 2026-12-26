@@ -9,7 +9,7 @@ function pwaServiceWorker(): Plugin {
   return {
     name: 'usesuno-pwa-service-worker',
     generateBundle(_options, bundle) {
-      const files = Object.keys(bundle).filter(file => /\\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(file));
+      const files = Object.keys(bundle).filter(file => /\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(file));
       const buildId = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, '');
       const cacheName = 'usesuno-studio-' + buildId;
       const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', ...files.map(file => '/' + file)]));
@@ -45,7 +45,7 @@ function pwaServiceWorker(): Plugin {
         "    })));",
         "  }",
         "});",
-      ].join('\\n');
+      ].join('\n');
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };
