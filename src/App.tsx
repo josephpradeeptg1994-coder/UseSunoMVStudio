@@ -21,6 +21,7 @@ import { WelcomeOverlay } from './components/WelcomeOverlay';
 import { AppHeader } from './components/AppHeader';
 import { OnboardingTour } from './components/OnboardingTour';
 import { SettingsModal } from './components/SettingsModal';
+import { UpdateCenter } from './components/UpdateCenter';
 import { ensureProjectFont, installLocalFont } from './fonts/fonts';
 import { clearProjectDraft, recoverProjectDraft, writeProjectDraft } from './persistence/draft';
 import type { SavedProject } from './persistence/project';
@@ -42,7 +43,7 @@ export default function App() {
   const [exportArtifact, setExportArtifact] = useState<ExportArtifact | null>(null);
   const [trimTarget, setTrimTarget] = useState<File | null>(null);
   const [showWelcome, setShowWelcome] = useState(false), [persistEnabled, setPersistEnabled] = useState(false);
-  const [showTour, setShowTour] = useState(false);
+  const [showTour, setShowTour] = useState(false), [showUpdateCenter, setShowUpdateCenter] = useState(false);
   const [preferences, setPreferences] = useState<GlobalPreferences>(() => loadPreferences());
   const audioInput = useRef<HTMLInputElement>(null), lyricsInput = useRef<HTMLInputElement>(null), projectInput = useRef<HTMLInputElement>(null), fontInput = useRef<HTMLInputElement>(null), temperaInput = useRef<HTMLInputElement>(null), monetInput = useRef<HTMLInputElement>(null), customBgInput = useRef<HTMLInputElement>(null);
   const translation = useRef(t); translation.current = t;
@@ -263,7 +264,7 @@ export default function App() {
     {dragging && <div className="drop-overlay"><Upload size={32}/><strong>{t('drop.title')}</strong><span>{t('drop.body')}</span></div>}
     {modal === 'paste' && <Modal title={t('modal.pasteTitle')} close={() => setModal(null)} wide><p className="modal-description">{t('modal.pasteDescription')}</p><textarea autoFocus className="source-editor" aria-label={t('modal.pasteTitle')} placeholder={t('modal.pastePlaceholder')} value={text} onChange={e => setText(e.target.value)}/><div className="modal-actions"><button onClick={() => { setModal(null); lyricsInput.current?.click(); }}><FileUp size={15}/>{t('modal.chooseFile')}</button><button className="primary" disabled={!text.trim()} onClick={() => { try { applyLyrics(text); setModal(null); } catch (err) { notify((err as Error).message); } }}>{t('modal.addTimeline')}</button></div></Modal>}
     {modal === 'export' && <Suspense fallback={<div className="busy-overlay"><Loader2 className="spin" size={24}/></div>}><ExportModal clock={clock} project={project} buffer={buffer} peaks={peaks} audioAnalysis={audioAnalysis} artifact={exportArtifact} setArtifact={setExportArtifact} confirmDiscard={preferences.confirmDiscardExport} close={() => setModal(null)}/></Suspense>}
-    {modal === 'settings' && <SettingsModal value={preferences} change={patch => setPreferences(value => ({...value,...patch}))} close={() => setModal(null)}/>}
+    {modal === 'settings' && <SettingsModal value={preferences} change={patch => setPreferences(value => ({...value,...patch}))} close={() => setModal(null)} openUpdates={() => { setModal(null); setShowUpdateCenter(true); }}/>}\n     <UpdateCenter open={showUpdateCenter} close={() => setShowUpdateCenter(false)}/>
     {modal === 'about' && <Modal title={t('editor.aboutTitle')} close={() => setModal(null)}><p className="modal-description">{t('about.local')}</p><p className="modal-description">{t('about.licenseBefore')}<strong>AGPL-3.0-only</strong>{t('about.licenseAfter')} <a className="about-link" href={projectSourceUrl} target="_blank" rel="noreferrer">{t('about.sourceRepository')}</a>.</p><p className="modal-description">{t('about.foliaBefore')}<a className="about-link" href={upstreamFoliaUrl} target="_blank" rel="noreferrer">Folia (folia-major)</a>{t('about.foliaAfter')}</p><p className="modal-description"><a className="about-link" href={homeUrl} target="_blank" rel="noreferrer">{t('about.home')}</a> · <a className="about-link" href={privacyUrl} target="_blank" rel="noreferrer">{t('about.privacy')}</a> · <a className="about-link" href={licensesUrl} target="_blank" rel="noreferrer">{t('about.notices')}</a></p></Modal>}
     {modal === 'contact' && <Modal title={t('contact.title')} close={() => setModal(null)}><p className="modal-description">{t('contact.body')}</p><a className="contact-action" href={contactUrl}>{t('contact.email')}</a><p className="contact-note">contact@usesuno.com</p></Modal>}
     {modal === 'feedback' && <Modal title={t('feedback.title')} close={() => setModal(null)}><p className="modal-description">{t('feedback.body')}</p><a className="contact-action" href={feedbackUrl} target="_blank" rel="noreferrer">{t('feedback.github')}</a><p className="contact-note">contact@usesuno.com</p></Modal>}
