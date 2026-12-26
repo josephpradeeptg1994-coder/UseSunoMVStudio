@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [pwa-capacitor-dev, feature/app-update-architecture]
+    branches: [pwa-capacitor-dev, feature/app-update-architecture, feature/pwa-safe-updates]
   pull_request:
-    branches: [pwa-capacitor-dev]
+    branches: [pwa-capacitor-dev, feature/pwa-safe-updates]
 
 jobs:
   verify:
@@ -27,7 +27,7 @@ jobs:
         run: npm run test:e2e
       - name: Typecheck and production build
         run: npm run build
-      - name: Check patch whitespace
+      - name: Verify generated PWA service worker\n        run: test -s dist/sw.js && grep -q 'SKIP_WAITING' dist/sw.js && grep -q 'PRECACHE_URLS' dist/sw.js\n      - name: Check patch whitespace
         run: git diff --check
 
       - name: Upload production website files
