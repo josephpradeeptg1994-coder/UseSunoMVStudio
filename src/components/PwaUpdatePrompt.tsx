@@ -23,7 +23,7 @@ export function PwaUpdatePrompt() {
       });
     };
 
-    void navigator.serviceWorker.getRegistration().then(reg => {
+    void navigator.serviceWorker.ready.then(reg => {
       if (!reg) return;
       inspect(reg);
       reg.addEventListener('updatefound', onUpdateFound);
