@@ -402,3 +402,13 @@ html[data-ui-theme="light"] .custom-bg-btn-danger:hover{border-color:#c96363;bac
 .update-footnote{font-size:9px;line-height:1.7;color:#77856e;margin-top:13px}
 .update-spin{animation:spin 1s linear infinite}
 @media(max-width:600px){.update-panel{padding:18px}.update-downloads{flex-direction:column}.update-downloads button{justify-content:flex-start}}
+
+/* PWA update approval banner */
+.pwa-update-banner{position:fixed;z-index:35;left:50%;bottom:42px;transform:translateX(-50%);width:min(620px,calc(100vw - 28px));display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #6b8155;border-radius:9px;background:#20291c;color:#e0e9d6;box-shadow:0 12px 45px #0009}
+.pwa-update-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.pwa-update-copy strong{font-size:11px;font-weight:600;color:#d9e8c8}
+.pwa-update-copy span{font-size:9px;line-height:1.6;color:#9eae91}
+.pwa-update-apply{flex-shrink:0;padding:9px 11px;background:#c5dea4;color:#23321d;font-size:10px;font-weight:650}
+.pwa-update-apply:hover{background:#d4eab8;color:#15210f}
+.pwa-update-dismiss{flex-shrink:0;color:#9eaa96}
+@media(max-width:520px){.pwa-update-banner{bottom:36px;align-items:flex-start;gap:7px;padding:11px}.pwa-update-apply{font-size:9px;padding:8px}.pwa-update-copy span{max-width:220px}}
