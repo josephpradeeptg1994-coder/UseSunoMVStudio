@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { createIndexedDbResourcePackStore, createUpdateManager, UpdateManagerError, type UpdateCheckResult } from '../updates/manager';
 import type { UpdateChannel } from '../updates/manifest';
+import { studioVersion } from '../domain/about';
 
 const CHANNEL_KEY = 'usesuno-update-channel';
 function configuredManifest(channel: UpdateChannel): string {
@@ -44,7 +45,7 @@ export function UpdateCenter({ open, close }: { open: boolean; close: () => void
     manifestUrl,
     publicKeyBase64: key,
     channel,
-    currentVersion: '0.3.1',
+    currentVersion: studioVersion,
     resourcePackStore: store,
   }), [manifestUrl, key, channel, store]);
 
@@ -131,7 +132,7 @@ export function UpdateCenter({ open, close }: { open: boolean; close: () => void
       <div className="update-heading"><div><span className="update-eyebrow">USESUNO MV STUDIO</span><h2 id="update-title">Updates</h2></div><button aria-label="Close updates" onClick={close}><X size={17}/></button></div>
       <p className="update-intro">Check signed app releases and safely manage downloadable resource packs.</p>
       <div className="update-channel"><span>Release channel</span><div><button className={channel === 'stable' ? 'selected' : ''} onClick={() => chooseChannel('stable')}>Stable</button><button className={channel === 'preview' ? 'selected' : ''} onClick={() => chooseChannel('preview')}>Preview</button></div></div>
-      <div className="update-version"><span>Installed version</span><strong>0.3.1</strong></div>
+      <div className="update-version"><span>Installed version</span><strong>{studioVersion}</strong></div>
       {!configured && <div className="update-not-configured"><strong>Private feed not configured</strong><p>Automatic checks are ready, but the owner must add the signed manifest URL and public verification key to the release build. This installation will not contact an example or placeholder server.</p></div>}
       <div className="update-status" role="status"><ShieldCheck size={17}/><span>{message || (configured ? 'Ready to check for updates.' : 'Waiting for private update feed configuration.')}</span></div>
       {result && <div className="update-results">
