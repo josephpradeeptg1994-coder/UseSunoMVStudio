@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [pwa-capacitor-dev, feature/app-update-architecture, feature/pwa-safe-updates]
+    branches: [pwa-capacitor-dev, feature/app-update-architecture, feature/pwa-safe-updates, fix/pwa-offline-multipage-navigation]
   pull_request:
-    branches: [pwa-capacitor-dev, feature/pwa-safe-updates]
+    branches: [pwa-capacitor-dev, feature/pwa-safe-updates, fix/pwa-offline-multipage-navigation]
 
 jobs:
   verify:
@@ -28,7 +28,16 @@ jobs:
       - name: Typecheck and production build
         run: npm run build
       - name: Verify generated PWA service worker
-        run: test -s dist/sw.js && grep -q 'SKIP_WAITING' dist/sw.js && grep -q 'PRECACHE_URLS' dist/sw.js
+        run: |
+          test -s dist/sw.js
+          grep -q 'SKIP_WAITING' dist/sw.js
+          grep -q 'PRECACHE_URLS' dist/sw.js
+          grep -q 'cache.put(url.pathname' dist/sw.js
+          grep -q 'caches.match(url.pathname)' dist/sw.js
+          test -s dist/ee-icon-192.png
+          test -s dist/ee-icon-512.png
+          grep -q 'ee-icon-192.png' dist/sw.js
+          grep -q 'ee-icon-512.png' dist/sw.js
       - name: Check patch whitespace
         run: git diff --check
 

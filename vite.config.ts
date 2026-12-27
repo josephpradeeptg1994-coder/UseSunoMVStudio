@@ -9,10 +9,11 @@ function pwaServiceWorker(): Plugin {
   return {
     name: 'usesuno-pwa-service-worker',
     generateBundle(_options, bundle) {
-      const files = Object.keys(bundle).filter(file => /\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(file));
+      const files = Object.keys(bundle).filter(file => /\.(?:js|css|html|svg|png|jpe?g|webp|webmanifest|woff2?)$/i.test(file));
       const buildId = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, '');
       const cacheName = 'usesuno-studio-' + buildId;
-      const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', ...files.map(file => '/' + file)]));
+      const navigationAliases = files.filter(file => /\.html$/i.test(file)).map(file => file.toLowerCase() === 'index.html' ? '/' : '/' + file.replace(/\.html$/i, ''));
+      const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/ee-icon-192.png', '/ee-icon-512.png', ...navigationAliases, ...files.map(file => '/' + file)]));
       const source = [
         "const CACHE_PREFIX = 'usesuno-studio-';",
         "const CACHE_NAME = " + JSON.stringify(cacheName) + ";",
@@ -32,10 +33,10 @@ function pwaServiceWorker(): Plugin {
         "  const url = new URL(request.url);",
         "  if (url.origin !== self.location.origin) return;",
         "  if (request.mode === 'navigate') {",
-        "    event.respondWith(fetch(request).then(response => {",
-        "      if (response.ok) { const copy = response.clone(); void caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy)); }",
+        "    event.respondWith(fetch(request).then(async response => {",
+        "      if (response.ok) await caches.open(CACHE_NAME).then(cache => cache.put(url.pathname, response.clone()));",
         "      return response;",
-        "    }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')) || Response.error()));",
+        "    }).catch(async () => (await caches.match(url.pathname)) || (url.pathname === '/' ? (await caches.match('/index.html')) || Response.error() : Response.error())));",
         "    return;",
         "  }",
         "  if (PRECACHE_URLS.includes(url.pathname)) {",
