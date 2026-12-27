@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [pwa-capacitor-dev, feature/app-update-architecture, feature/pwa-safe-updates]
+    branches: [pwa-capacitor-dev, feature/app-update-architecture, feature/pwa-safe-updates, fix/pwa-offline-multipage-navigation]
   pull_request:
-    branches: [pwa-capacitor-dev, feature/pwa-safe-updates]
+    branches: [pwa-capacitor-dev, feature/pwa-safe-updates, fix/pwa-offline-multipage-navigation]
 
 jobs:
   verify:
