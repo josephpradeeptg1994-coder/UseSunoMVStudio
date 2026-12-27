@@ -36,9 +36,9 @@ jobs:
       - name: Install Capacitor runtime for Android packaging
         run: npm install --no-save @capacitor/core@latest @capacitor/android@latest
       - name: Generate Android project
-        run: npx --yes @capacitor/cli@latest cap add android
+        run: npx --yes @capacitor/cli@latest add android
       - name: Sync web assets into Android project
-        run: npx --yes @capacitor/cli@latest cap sync android
+        run: npx --yes @capacitor/cli@latest sync android
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
