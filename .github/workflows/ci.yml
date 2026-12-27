@@ -36,6 +36,8 @@ jobs:
           grep -q 'caches.match(url.pathname)' dist/sw.js
           test -s dist/ee-icon-192.png
           test -s dist/ee-icon-512.png
+          grep -q 'ee-icon-192.png' dist/sw.js
+          grep -q 'ee-icon-512.png' dist/sw.js
       - name: Check patch whitespace
         run: git diff --check
 
