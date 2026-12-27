@@ -3,7 +3,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [pwa-capacitor-dev, fix/pwa-offline-multipage-navigation]
+    branches: [pwa-capacitor-dev, feature/pwa-safe-updates, fix/pwa-offline-multipage-navigation]
     paths:
       - 'src/**'
       - 'public/**'
