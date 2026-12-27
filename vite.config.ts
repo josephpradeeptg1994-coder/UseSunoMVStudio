@@ -13,7 +13,7 @@ function pwaServiceWorker(): Plugin {
       const buildId = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)).replace(/[^a-zA-Z0-9-]/g, '');
       const cacheName = 'usesuno-studio-' + buildId;
       const navigationAliases = files.filter(file => /\.html$/i.test(file)).map(file => file.toLowerCase() === 'index.html' ? '/' : '/' + file.replace(/\.html$/i, ''));
-      const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', ...navigationAliases, ...files.map(file => '/' + file)]));
+      const precacheUrls = Array.from(new Set(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/ee-icon-192.png', '/ee-icon-512.png', ...navigationAliases, ...files.map(file => '/' + file)]));
       const source = [
         "const CACHE_PREFIX = 'usesuno-studio-';",
         "const CACHE_NAME = " + JSON.stringify(cacheName) + ";",
