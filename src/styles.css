@@ -412,3 +412,18 @@ html[data-ui-theme="light"] .custom-bg-btn-danger:hover{border-color:#c96363;bac
 .pwa-update-apply:hover{background:#d4eab8;color:#15210f}
 .pwa-update-dismiss{flex-shrink:0;color:#9eaa96}
 @media(max-width:520px){.pwa-update-banner{bottom:36px;align-items:flex-start;gap:7px;padding:11px}.pwa-update-apply{font-size:9px;padding:8px}.pwa-update-copy span{max-width:220px}}
+
+/* EE brand accents: keep the calm Sage UI, with restrained metallic-gold details. */
+:root {
+  --ee-gold: #c5a45b;
+  --ee-crimson: #b3263e;
+  --ee-royal-blue: #2f66bd;
+}
+.brand-symbol {
+  background: linear-gradient(145deg, #d8bd7a, var(--ee-gold));
+  color: #20271b;
+  box-shadow: inset 0 0 0 1px #f0dca5, 0 1px 5px #0005;
+}
+.primary {
+  border-color: color-mix(in srgb, var(--ee-gold) 48%, #d0e6b9);
+}
